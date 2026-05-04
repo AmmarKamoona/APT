@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0D1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PostureFix">
+<title>PostureFix</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0D1117; --surface:#161B22; --surface2:#21262D; --border:#30363D;
+  --accent:#F0A500; --accent2:#3FB950; --accent3:#58A6FF;
+  --text:#E6EDF3; --muted:#8B949E; --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Instrument Sans',sans-serif;min-height:100vh;overflow-x:hidden;padding-bottom:90px;}
+
+/* NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(22,27,34,0.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--muted);font-family:'Instrument Sans',sans-serif;font-size:10px;cursor:pointer;transition:color 0.2s;}
+.nav-btn.active{color:var(--accent);}
+.nav-btn .nav-icon{font-size:22px;}
+
+/* SCREENS */
+.screen{display:none;} .screen.active{display:block;}
+
+/* HEADER */
+.app-header{padding:52px 20px 16px;background:linear-gradient(180deg,rgba(240,165,0,0.1) 0%,transparent 100%);}
+.app-header .greeting{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.app-header h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1.1;}
+
+/* STATS */
+.streak-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 20px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 12px;text-align:center;}
+.stat-card .stat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--accent);line-height:1;margin-bottom:4px;}
+.stat-card .stat-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+.section-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:0 20px;margin-bottom:12px;}
+
+/* DAY PILLS */
+.day-scroll{display:flex;gap:10px;padding:0 20px;overflow-x:auto;scrollbar-width:none;margin-bottom:20px;}
+.day-scroll::-webkit-scrollbar{display:none;}
+.day-pill{flex-shrink:0;padding:8px 16px;border-radius:30px;font-size:13px;font-weight:600;background:var(--surface);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.2s;}
+.day-pill.active{background:var(--accent);color:#000;border-color:var(--accent);}
+.day-pill.done{border-color:var(--accent2);color:var(--accent2);}
+
+/* DAILY BANNER */
+.daily-banner{margin:0 20px 20px;background:linear-gradient(135deg,#E07B00,#F0A500);border-radius:var(--radius);padding:18px;color:#000;}
+.daily-banner h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:2px;}
+.db-sub{font-size:12px;opacity:0.65;margin-bottom:14px;}
+.daily-ex-list{display:flex;flex-direction:column;gap:8px;}
+.daily-ex-item{background:rgba(0,0,0,0.18);border-radius:12px;overflow:hidden;}
+.daily-ex-head{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;}
+.de-icon{font-size:18px;} .de-title{flex:1;font-size:14px;font-weight:700;color:#000;}
+.de-sets{font-size:11px;color:rgba(0,0,0,0.55);}
+.de-arrow{font-size:12px;color:rgba(0,0,0,0.4);transition:transform 0.2s;}
+.daily-ex-item.open .de-arrow{transform:rotate(180deg);}
+.daily-ex-body{display:none;padding:0 14px 14px;}
+.daily-ex-item.open .daily-ex-body{display:block;}
+.d-step{font-size:12px;color:rgba(0,0,0,0.75);padding:4px 0;border-bottom:1px solid rgba(0,0,0,0.1);line-height:1.5;}
+.d-step:last-of-type{border-bottom:none;}
+
+/* EXERCISE CARDS */
+.exercises-list{padding:0 20px;display:flex;flex-direction:column;gap:12px;}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color 0.2s;}
+.ex-card.completed{border-color:var(--accent2);opacity:0.75;}
+.ex-card-header{padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;}
+.ex-emoji{width:44px;height:44px;border-radius:12px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.ex-info{flex:1;min-width:0;}
+.ex-info h3{font-size:15px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ex-info .ex-meta{font-size:12px;color:var(--muted);}
+.ex-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:all 0.2s;cursor:pointer;}
+.ex-card.completed .ex-check{background:var(--accent2);border-color:var(--accent2);}
+.ex-card-body{display:none;padding:0 16px 16px;}
+.ex-card.open .ex-card-body{display:block;}
+
+/* VOICE PANEL — always visible inside open card */
+.voice-panel{background:linear-gradient(135deg,#0d2137,#0a1a2e);border:2px solid var(--accent3);border-radius:14px;padding:16px;margin-bottom:14px;}
+.vp-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent3);font-weight:700;margin-bottom:10px;}
+.vp-btn{width:100%;padding:13px 16px;border-radius:10px;border:none;background:var(--accent3);color:#000;font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;transition:all 0.2s;}
+.vp-btn.on{background:#ff4444;color:#fff;}
+.vp-btn:active{transform:scale(0.97);}
+.vp-status{background:rgba(88,166,255,0.08);border:1px solid rgba(88,166,255,0.2);border-radius:8px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px;min-height:52px;}
+.vp-dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex-shrink:0;margin-top:3px;transition:all 0.3s;}
+.vp-dot.active{background:var(--accent3);box-shadow:0 0 8px var(--accent3);animation:blink 0.7s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.vp-text{font-size:13px;color:var(--accent3);line-height:1.5;flex:1;}
+
+/* TIMER */
+.timer-section{padding:14px 0 10px;text-align:center;}
+.timer-ring-wrap{position:relative;width:130px;height:130px;margin:0 auto 12px;}
+.timer-ring-wrap svg{transform:rotate(-90deg);}
+.timer-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--text);}
+.timer-controls{display:flex;gap:10px;justify-content:center;}
+.timer-btn{padding:10px 24px;border-radius:30px;border:none;font-family:'Instrument Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.timer-btn.start{background:var(--accent);color:#000;}
+.timer-btn.reset{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.timer-btn:active{transform:scale(0.95);}
+
+/* SET TRACKER */
+.set-section{margin:14px 0 10px;}
+.set-section-title{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.set-row{display:flex;gap:10px;flex-wrap:wrap;}
+.set-dot{width:56px;height:56px;border-radius:12px;border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface2);cursor:pointer;transition:all 0.25s;gap:2px;}
+.set-dot .sn{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--muted);}
+.set-dot .sl{font-size:9px;letter-spacing:1px;color:var(--muted);}
+.set-dot.done{background:var(--accent2);border-color:var(--accent2);}
+.set-dot.done .sn,.set-dot.done .sl{color:#000;}
+
+/* STEPS */
+.steps-section{margin:14px 0;}
+.steps-section h4{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.step-item{display:flex;gap:12px;margin-bottom:10px;align-items:flex-start;}
+.step-num{width:22px;height:22px;border-radius:6px;background:var(--accent);color:#000;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.step-item p{font-size:13px;color:var(--muted);line-height:1.55;}
+
+/* VIDEO */
+.video-link{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:10px;text-decoration:none;color:var(--text);transition:border-color 0.2s;}
+.video-play{width:36px;height:36px;border-radius:8px;background:#FF0000;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.video-info{flex:1;}
+.video-info .vl{font-size:13px;font-weight:600;margin-bottom:2px;}
+.video-info .vs{font-size:11px;color:var(--muted);}
+
+.complete-btn{width:100%;padding:14px;border-radius:10px;border:none;background:var(--accent2);color:#000;font-family:'Instrument Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;}
+.complete-btn.undo{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+
+/* PROGRESS */
+.prog-header{padding:52px 20px 20px;}
+.prog-header h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:4px;}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 20px;margin-bottom:20px;}
+.wdb{aspect-ratio:1;border-radius:10px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
+.wdb.done{background:rgba(63,185,80,0.15);border-color:var(--accent2);}
+.wdl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.wdi{font-size:16px;}
+.pb-section{padding:0 20px;margin-bottom:20px;}
+.pb-section h4{font-size:13px;color:var(--muted);margin-bottom:8px;}
+.pb{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-bottom:14px;}
+.pbf{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent2),#58A6FF);transition:width 0.5s;}
+.hist{padding:0 20px;}
+.hi{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);}
+.hd{width:10px;height:10px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
+
+/* REMINDERS */
+.rem-screen{padding:52px 20px 20px;}
+.rem-screen h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:6px;}
+.rem-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.rem-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;}
+.rem-card h4{font-size:15px;font-weight:600;margin-bottom:4px;}
+.rc-sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.time-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:16px;margin-bottom:12px;outline:none;}
+.time-input:focus{border-color:var(--accent);}
+.set-rem-btn{width:100%;padding:13px;background:var(--accent);color:#000;border:none;border-radius:10px;font-family:'Instrument Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;}
+.tog-row{display:flex;align-items:center;justify-content:space-between;}
+.tog{width:46px;height:26px;border-radius:13px;background:var(--surface2);border:1px solid var(--border);position:relative;cursor:pointer;transition:background 0.2s;}
+.tog.on{background:var(--accent);border-color:var(--accent);}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform 0.2s;}
+.tog.on::after{transform:translateX(20px);}
+.perm-note{background:rgba(88,166,255,0.1);border:1px solid rgba(88,166,255,0.3);border-radius:10px;padding:14px;font-size:12px;color:var(--accent3);margin-bottom:20px;line-height:1.5;}
+
+/* TOAST */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent2);color:#000;padding:12px 24px;border-radius:30px;font-size:13px;font-weight:700;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;z-index:200;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* COMPLETE */
+.day-complete{display:none;position:fixed;inset:0;background:rgba(13,17,23,0.97);z-index:300;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;}
+.day-complete.show{display:flex;}
+.trophy{font-size:72px;margin-bottom:20px;animation:pop 0.5s ease;}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.day-complete h2{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;margin-bottom:10px;color:var(--accent);}
+.day-complete p{color:var(--muted);margin-bottom:30px;font-size:15px;}
+.close-complete{padding:14px 40px;background:var(--accent);color:#000;border:none;border-radius:30px;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="day-complete" id="dayComplete">
+  <div class="trophy">🏆</div>
+  <h2>Day Complete!</h2>
+  <p>Incredible. Your posture gets stronger every single day.</p>
+  <button class="close-complete" onclick="closeDayComplete()">Keep Going →</button>
+</div>
+
+<!-- TODAY -->
+<div class="screen active" id="screen-today">
+  <div class="app-header">
+    <div class="greeting">PostureFix</div>
+    <h1 id="todayH">Today's<br>Routine</h1>
+  </div>
+  <div class="streak-row">
+    <div class="stat-card"><div class="stat-val" id="streakV">0</div><div class="stat-label">Day Streak</div></div>
+    <div class="stat-card"><div class="stat-val" id="doneV">0</div><div class="stat-label">Done Today</div></div>
+    <div class="stat-card"><div class="stat-val" id="totalV">0</div><div class="stat-label">Total Done</div></div>
+  </div>
+  <div class="daily-banner">
+    <h3>⚡ Do These Every Day</h3>
+    <div class="db-sub">10 min · Foundation · Tap each to expand — includes voice guide</div>
+    <div class="daily-ex-list" id="dailyList"></div>
+  </div>
+  <div style="margin:0 20px 16px;background:linear-gradient(135deg,#0d2137,#0a1a2e);border:2px solid #58A6FF;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;">
+    <div style="font-size:28px;flex-shrink:0;">🔊</div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#58A6FF;margin-bottom:3px;letter-spacing:0.5px;">VOICE GUIDE AVAILABLE</div>
+      <div style="font-size:12px;color:rgba(88,166,255,0.7);line-height:1.5;">Tap any exercise to expand it → press the <b style="color:#58A6FF">blue voice button</b> to hear step-by-step instructions spoken aloud + countdown timer</div>
+    </div>
+  </div>
+
+  <div class="section-label">Select Day</div>
+  <div class="day-scroll" id="dayScroll"></div>
+  <div class="section-label" id="dayLabel">Monday Exercises</div>
+  <div class="exercises-list" id="exList"></div>
+</div>
+
+<!-- PROGRESS -->
+<div class="screen" id="screen-progress">
+  <div class="prog-header">
+    <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px">Your Journey</div>
+    <h2>Progress</h2><p style="color:var(--muted);font-size:13px">Track your consistency</p>
+  </div>
+  <div class="section-label">This Week</div>
+  <div class="week-grid" id="weekGrid"></div>
+  <div class="pb-section">
+    <h4>Weekly Completion</h4><div class="pb"><div class="pbf" id="wkProg" style="width:0%"></div></div>
+    <h4>Total Exercises Done</h4><div class="pb"><div class="pbf" id="ttProg" style="width:0%;background:linear-gradient(90deg,var(--accent),#E07B00)"></div></div>
+  </div>
+  <div class="section-label">History</div>
+  <div class="hist" id="histList"></div>
+</div>
+
+<!-- REMINDERS -->
+<div class="screen" id="screen-reminders">
+  <div class="rem-screen">
+    <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px">Notifications</div>
+    <h2>Reminders</h2><p class="rem-sub">Set daily alerts to stay consistent</p>
+    <div class="perm-note">📱 Tap "Enable Notifications" below. For full Android support: Chrome menu → Add to Home Screen.</div>
+    <div class="rem-card">
+      <h4>Morning Reminder</h4><div class="rc-sub">Start your day with posture work</div>
+      <input type="time" class="time-input" id="morningTime" value="07:30">
+      <div class="tog-row"><span style="font-size:13px;color:var(--muted)">Enable</span><div class="tog" id="morningTog" onclick="toggleRem('morning')"></div></div>
+    </div>
+    <div class="rem-card">
+      <h4>Evening Reminder</h4><div class="rc-sub">Evening session before bed</div>
+      <input type="time" class="time-input" id="eveningTime" value="19:00">
+      <div class="tog-row"><span style="font-size:13px;color:var(--muted)">Enable</span><div class="tog" id="eveningTog" onclick="toggleRem('evening')"></div></div>
+    </div>
+    <button class="set-rem-btn" onclick="reqNotif()">🔔 Enable Notifications</button>
+    <div style="margin-top:14px">
+      <div class="rem-card"><h4>Install as App</h4><div class="rc-sub" style="margin-bottom:0">Chrome → ⋮ menu → "Add to Home Screen" → appears as app icon on your phone.</div></div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showScreen('today',this)"><span class="nav-icon">🏃</span>Today</button>
+  <button class="nav-btn" onclick="showScreen('progress',this)"><span class="nav-icon">📊</span>Progress</button>
+  <button class="nav-btn" onclick="showScreen('reminders',this)"><span class="nav-icon">🔔</span>Reminders</button>
+</nav>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const DAILY = [
+  { id:'breath', icon:'🫁', name:'Diaphragmatic Breathing', sets:1, reps:'10 breaths', timerSec:60,
+    voiceIntro:'Diaphragmatic Breathing. This activates your deep core and resets your posture.',
+    steps:['Lie on your back, knees bent. One hand on chest, one on belly.',
+           'Breathe in through nose for 4 counts. Belly rises — chest stays still.',
+           'Hold 2 counts. Exhale through pursed lips for 6 counts. Belly falls.',
+           'Focus only on belly movement. Chest should not move.',
+           'Complete 10 full breaths. Each breath takes 12 seconds.'] },
+  { id:'chin', icon:'🧠', name:'Chin Tucks', sets:3, reps:'10 reps', timerSec:5,
+    voiceIntro:'Chin Tucks. This retrains your deep cervical flexors and reverses forward head posture.',
+    steps:['Sit or stand tall, back against a wall if possible.',
+           'Draw your chin STRAIGHT BACK — not downward — making a double chin.',
+           'Hold for 5 seconds. Feel the stretch at the base of your skull.',
+           'Release slowly. That is one rep.',
+           'Complete 10 reps per set, 3 sets total. Rest 20 seconds between sets.'] },
+  { id:'glute', icon:'🍑', name:'Glute Squeezes', sets:3, reps:'15 reps', timerSec:2,
+    voiceIntro:'Glute Squeezes. This corrects anterior pelvic tilt by activating your underused glutes.',
+    steps:['Stand tall or lie on back with knees bent.',
+           'Squeeze BOTH glutes as hard as you can. Imagine holding a coin between them.',
+           'Hold the squeeze for 2 full seconds.',
+           'Fully release. That is one rep.',
+           'Complete 15 reps per set, 3 sets total. Rest 20 seconds between sets.'] }
+];
+
+const DAYS = [
+  { id:'mon', label:'Mon', full:'Monday', focus:'Pelvis & Hip Flexors', exercises:[
+    { id:'mon1', emoji:'🦵', name:'Kneeling Hip Flexor Stretch', sets:'3 sets × 45 sec each side', dur:45, src:'Sahrmann 2002',
+      voiceIntro:'Kneeling Hip Flexor Stretch. This targets the psoas and rectus femoris — the muscles pulling your pelvis into anterior tilt.',
+      steps:['Kneel on your right knee with left foot forward in a lunge position.',
+             'Keep your torso completely upright. Do not lean forward.',
+             'Push hips forward until you feel a deep stretch in the front of your right hip.',
+             'Squeeze your right glute to intensify the stretch and activate the opposing muscle.',
+             'Hold for 45 seconds. Switch sides. Repeat 3 times each side.'],
+      yt:'https://www.youtube.com/results?search_query=kneeling+hip+flexor+stretch+anterior+pelvic+tilt'},
+    { id:'mon2', emoji:'🪲', name:'Dead Bug', sets:'3 sets × 10 reps', dur:60, src:'McGill 2002',
+      voiceIntro:'Dead Bug by Stuart McGill. This builds deep core stability to hold your pelvis in neutral alignment.',
+      steps:['Lie on back. Arms straight to ceiling, knees bent 90 degrees in the air.',
+             'Press your entire lower back firmly into the floor. Maintain this throughout.',
+             'Slowly lower right arm overhead AND left leg toward the floor simultaneously.',
+             'Stop just before lower back lifts. Return to start.',
+             'Alternate sides. 3 seconds down, pause, 3 seconds back up. Complete 10 reps.'],
+      yt:'https://www.youtube.com/results?search_query=dead+bug+exercise+McGill+core+stability'},
+    { id:'mon3', emoji:'🍑', name:'Glute Bridge', sets:'3 sets × 15 reps', dur:60, src:'Contreras 2019',
+      voiceIntro:'Glute Bridge by Bret Contreras. This is the most important exercise for anterior pelvic tilt correction.',
+      steps:['Lie on back, knees bent, feet flat on floor hip-width apart.',
+             'Squeeze glutes and drive hips upward toward the ceiling.',
+             'Body forms straight line from knees to shoulders at the top.',
+             'Hold top position 1 to 2 seconds. Squeeze as hard as you can.',
+             'Lower slowly over 3 seconds. Complete 15 reps per set, 3 sets total.'],
+      yt:'https://www.youtube.com/results?search_query=glute+bridge+anterior+pelvic+tilt'},
+    { id:'mon4', emoji:'🧘', name:'90/90 Hip Stretch', sets:'2 sets × 45 sec each side', dur:45, src:'Starrett 2013',
+      voiceIntro:'90 90 Hip Stretch from Kelly Starrett. This opens the hip rotators and reduces pelvic tension.',
+      steps:['Sit on floor, front leg bent 90 degrees in front, back leg 90 degrees to the side.',
+             'Keep spine tall. Do not slump or round your lower back.',
+             'Hinge forward at hips over front leg until deep stretch in the hip.',
+             'Hold 45 seconds. Breathe deeply into the stretch.',
+             'Switch legs and repeat.'],
+      yt:'https://www.youtube.com/results?search_query=90+90+hip+stretch+hip+flexor+mobility'} ]},
+  { id:'tue', label:'Tue', full:'Tuesday', focus:'Thoracic & Shoulders', exercises:[
+    { id:'tue1', emoji:'🫀', name:'Foam Roller Thoracic Extension', sets:'2 min continuous', dur:120, src:'Starrett 2013',
+      voiceIntro:'Foam Roller Thoracic Extension from Kelly Starrett. This directly mobilises the rounded upper back.',
+      steps:['Place foam roller horizontally under your mid-back. Not your lower back.',
+             'Support your head with hands clasped behind it.',
+             'Let upper back gently arch backwards over the roller.',
+             'Slowly roll up toward shoulder blades then back down.',
+             'Pause 5 to 10 seconds on tight spots. Never roll your lower back.'],
+      yt:'https://www.youtube.com/results?search_query=foam+roller+thoracic+extension+rounded+shoulders'},
+    { id:'tue2', emoji:'🪄', name:'Wall Angels', sets:'3 sets × 10 reps', dur:60, src:'Cressey 2008',
+      voiceIntro:'Wall Angels from Eric Cressey. One of the most effective exercises for rounded shoulders and scapular control.',
+      steps:['Stand with entire back flat against wall. Feet 6 inches from the wall.',
+             'Press lower back, upper back, and back of head into wall.',
+             'Raise arms to 90 degrees goalpost position. Keep entire arm touching the wall.',
+             'Slowly slide arms overhead as far as possible without losing wall contact.',
+             'If arm lifts off, that is your limit. Do 10 slow reps.'],
+      yt:'https://www.youtube.com/results?search_query=wall+angels+rounded+shoulders'},
+    { id:'tue3', emoji:'🎯', name:'Band Pull-Aparts', sets:'3 sets × 15 reps', dur:60, src:'Cressey Sports Performance',
+      voiceIntro:'Band Pull Aparts from Cressey Sports Performance. This builds the mid traps and rhomboids weakened by rounded shoulders.',
+      steps:['Hold resistance band at shoulder height, arms straight out.',
+             'Keep arms straight and pull band apart, moving hands to the sides.',
+             'Squeeze shoulder blades together hard at end of movement. Hold 1 second.',
+             'Return slowly to start over 3 seconds.',
+             'Shoulders DOWN throughout. No shrugging. Complete 15 reps.'],
+      yt:'https://www.youtube.com/results?search_query=band+pull+apart+mid+trap'},
+    { id:'tue4', emoji:'🚪', name:'Doorway Pec Stretch', sets:'3 sets × 45 sec', dur:45, src:'Janda Protocol',
+      voiceIntro:"Doorway Pec Stretch from Janda's Upper Crossed Syndrome protocol. Releases the tight chest muscles pulling your shoulders forward.",
+      steps:['Stand in doorway, both forearms on frame at 90 degrees.',
+             'Step one foot forward and gently lean body through doorway.',
+             'Feel stretch across chest and front of shoulders.',
+             'Keep chin tucked. Do not let head jut forward.',
+             'Hold 45 seconds. Breathe deeply. Repeat 3 times.'],
+      yt:'https://www.youtube.com/results?search_query=doorway+pec+stretch+rounded+shoulders'} ]},
+  { id:'wed', label:'Wed', full:'Wednesday', focus:'Neck & Deep Stabilizers', exercises:[
+    { id:'wed1', emoji:'🧠', name:'Chin Tucks Against Wall', sets:'3 sets × 12 reps', dur:60, src:'Falla et al. 2004',
+      voiceIntro:'Chin Tucks Against Wall from Falla et al 2004 in the Spine Journal. Retrains deep cervical flexors switched off by forward head posture.',
+      steps:['Stand back against wall. Heels 2 inches from the wall.',
+             'Press back of head gently into the wall.',
+             'Draw chin STRAIGHT BACK — not down — making a double chin. Think: tall neck.',
+             'Hold 3 to 5 seconds. Feel stretch at base of skull.',
+             'Release slowly. Complete 12 reps per set, 3 sets total.'],
+      yt:'https://www.youtube.com/results?search_query=chin+tuck+wall+forward+head+posture'},
+    { id:'wed2', emoji:'🐍', name:'Prone Cobra', sets:'3 sets × 10 reps', dur:60, src:'Liebenson 2007',
+      voiceIntro:'Prone Cobra from Liebensons Rehabilitation of the Spine 2007. Activates lower traps and directly targets the neck hump area.',
+      steps:['Lie face down, arms at sides, palms facing the floor.',
+             'Squeeze shoulder blades together and rotate thumbs outward toward ceiling.',
+             'Lift chest 2 to 3 inches off floor. Keep movement small and controlled.',
+             'Keep chin tucked. Eyes look at floor, not forward.',
+             'Hold 3 seconds at top. Lower slowly. Complete 10 reps.'],
+      yt:'https://www.youtube.com/results?search_query=prone+cobra+lower+trap+neck+hump'},
+    { id:'wed3', emoji:'↔️', name:'Neck Side Stretch', sets:'3 sets × 30 sec each side', dur:30, src:'Standard PT',
+      voiceIntro:'Neck Side Stretch. Releases the scalene and SCM muscles shortened by forward head posture.',
+      steps:['Sit or stand tall with shoulders relaxed and level.',
+             'Tilt right ear toward right shoulder. Do not raise your shoulder.',
+             'Place right hand on left side of head for deeper stretch. No pulling.',
+             'Hold 30 seconds. Breathe. Feel stretch down left side of neck.',
+             'Switch sides. Keep chin tucked. Complete 3 rounds each side.'],
+      yt:'https://www.youtube.com/results?search_query=neck+side+stretch+scalene+posture'},
+    { id:'wed4', emoji:'👊', name:'Serratus Anterior Punch', sets:'3 sets × 12 reps', dur:60, src:'Cools et al. 2007',
+      voiceIntro:'Serratus Anterior Punch from Cools et al 2007. Prevents scapular winging and supports proper shoulder alignment.',
+      steps:['Lie on back with one arm pointing straight up at 90 degrees.',
+             'Keep elbow straight and punch fist further toward ceiling.',
+             'Shoulder blade should lift OFF the floor. That lifting is the target.',
+             'Hold at top for 2 seconds. Lower slowly.',
+             'Complete 12 reps then switch arms.'],
+      yt:'https://www.youtube.com/results?search_query=serratus+anterior+punch+scapular'} ]},
+  { id:'thu', label:'Thu', full:'Thursday', focus:'Full Chain Integration', exercises:[
+    { id:'thu1', emoji:'🐦', name:'Bird Dog', sets:'3 sets × 10 reps each side', dur:90, src:'McGill Big 3',
+      voiceIntro:"Bird Dog — Stuart McGill's most famous exercise. Integrates pelvis, spine, and shoulder chain as one system.",
+      steps:['Start on hands and knees. Wrists under shoulders, knees under hips.',
+             'Gently brace core. Keep spine perfectly neutral — no arching or rounding.',
+             'Slowly extend right arm forward and left leg back simultaneously.',
+             'Both limbs parallel to floor. Hold 3 to 5 seconds. Breathe.',
+             'Return without touching down. Switch sides. Complete 10 each side.'],
+      yt:'https://www.youtube.com/results?search_query=bird+dog+McGill+spine+stability'},
+    { id:'thu2', emoji:'🔄', name:'Squat to Thoracic Rotation', sets:'3 sets × 8 reps each side', dur:60, src:'Gray Cook FMS',
+      voiceIntro:'Squat to Thoracic Rotation from Gray Cooks FMS. Opens thoracic spine and integrates hip and shoulder movement.',
+      steps:['Get into deep squat, hands clasped together in front.',
+             'Place one elbow on inside of same-side knee for support.',
+             'Rotate other arm up toward ceiling, opening chest fully.',
+             'Follow hand with eyes. Hold top 2 seconds.',
+             'Return to center and alternate sides. 8 reps each side.'],
+      yt:'https://www.youtube.com/results?search_query=squat+thoracic+rotation+mobility'},
+    { id:'thu3', emoji:'🎯', name:'Face Pulls', sets:'3 sets × 15 reps', dur:60, src:'Cressey & Reinold',
+      voiceIntro:'Face Pulls from Cressey and Reinold. One of the best exercises for rounded shoulders and external rotation weakness.',
+      steps:['Set cable or band at face height. Use rope attachment.',
+             'Pull rope toward face, separating hands as you pull.',
+             'End position: hands beside ears, elbows high, thumbs pointing back.',
+             'Squeeze rear deltoids hard at finish.',
+             'Return slowly 3 seconds. Light load. 15 reps.'],
+      yt:'https://www.youtube.com/results?search_query=face+pulls+rounded+shoulders+external+rotation'} ]},
+  { id:'fri', label:'Fri', full:'Friday', focus:'Strengthening Day', exercises:[
+    { id:'fri1', emoji:'🏋️', name:'Romanian Deadlift', sets:'3 sets × 10 reps', dur:90, src:'Contreras · Sahrmann',
+      voiceIntro:'Romanian Deadlift. Builds the glutes and hamstrings needed to maintain pelvic correction permanently.',
+      steps:['Stand holding dumbbells in front of thighs, feet hip-width.',
+             'Hinge at hips pushing them BACKWARD. This is not a squat.',
+             'Lower weights along legs, keeping them close to shins.',
+             'Feel deep hamstring stretch. Keep spine neutral throughout.',
+             'Drive hips forward to stand. Squeeze glutes hard at top. 10 reps.'],
+      yt:'https://www.youtube.com/results?search_query=romanian+deadlift+glutes+hamstrings'},
+    { id:'fri2', emoji:'🚣', name:'Seated Cable Row', sets:'3 sets × 12 reps', dur:60, src:'Standard PT Strengthening',
+      voiceIntro:'Seated Cable Row. Builds mid traps and rhomboids needed to hold shoulders in correct alignment long term.',
+      steps:['Sit upright at cable machine with slight forward lean at start.',
+             'Pull handle to lower chest or upper abdomen.',
+             'As you pull: sit tall, elbows back, squeeze shoulder blades together.',
+             'Hold squeezed position 1 to 2 seconds.',
+             'Return slowly 3 seconds. No momentum. No rounding. 12 reps.'],
+      yt:'https://www.youtube.com/results?search_query=seated+cable+row+mid+trap+rounded+shoulders'},
+    { id:'fri3', emoji:'🪵', name:'Plank', sets:'3 sets × 30 seconds', dur:30, src:'McGill Big 3',
+      voiceIntro:"Plank from Stuart McGill's Big Three. Builds total chain endurance to maintain posture throughout your day.",
+      steps:['Forearms on floor, elbows under shoulders. Toes on floor.',
+             'Squeeze glutes and brace core. Straight line from head to heel.',
+             'Do NOT let hips sag down or pike up.',
+             'Keep neck neutral. Gaze slightly ahead of hands.',
+             'Breathe normally. Hold 30 seconds. Build to 60 over weeks.'],
+      yt:'https://www.youtube.com/results?search_query=plank+form+McGill+core+stability'} ]},
+  { id:'sat', label:'Sat', full:'Saturday', focus:'Mobility & Flexibility', exercises:[
+    { id:'sat1', emoji:'🐄', name:'Cat-Cow', sets:'3 sets × 10 reps', dur:60, src:'McKenzie · McGill',
+      voiceIntro:'Cat Cow, validated by the McKenzie Method and Stuart McGill. Restores full spinal mobility from pelvis to neck.',
+      steps:['Hands and knees, table-top position. Wrists under shoulders, knees under hips.',
+             'COW: Inhale. Belly drops. Lift head and tailbone toward ceiling.',
+             'CAT: Exhale. Round spine up. Tuck chin and pelvis under.',
+             'Move slowly — 4 seconds each position. Every segment of spine should move.',
+             'Complete 10 slow cycles. Quality of movement, not speed.'],
+      yt:'https://www.youtube.com/results?search_query=cat+cow+spine+mobility+posture'},
+    { id:'sat2', emoji:'🧵', name:'Thread the Needle', sets:'3 sets × 8 reps each side', dur:60, src:'Starrett 2013',
+      voiceIntro:'Thread the Needle from Becoming a Supple Leopard. Restores thoracic rotation lost with rounded shoulders.',
+      steps:['Start on hands and knees, table-top position.',
+             'Slide right hand along floor underneath left arm.',
+             'Allow right shoulder to lower toward floor. Let the spine rotate.',
+             'Right cheek may touch floor. Hold 3 to 5 seconds.',
+             'Return and switch sides. Focus on upper and mid back rotation. 8 each side.'],
+      yt:'https://www.youtube.com/results?search_query=thread+the+needle+thoracic+rotation'},
+    { id:'sat3', emoji:'🙇', name:"Child's Pose + Lat Stretch", sets:'2 sets × 60 sec', dur:60, src:'Myers Anatomy Trains',
+      voiceIntro:"Child's Pose with Lat Stretch from Thomas Myers Anatomy Trains. The lat connects pelvis to shoulder, so this stretch addresses the full chain.",
+      steps:['Kneel and sit hips back toward heels. Stretch arms forward along floor.',
+             'Walk both hands to the RIGHT. Feel stretch down entire left side.',
+             'Hold 30 seconds on right. Breathe deeply into your back and ribs.',
+             'Walk hands to center then over to the LEFT. Hold 30 seconds.',
+             'Keep hips pressed toward heels throughout.'],
+      yt:'https://www.youtube.com/results?search_query=child+pose+lat+stretch+posture'} ]},
+  { id:'sun', label:'Sun', full:'Sunday', focus:'Active Recovery', exercises:[
+    { id:'sun1', emoji:'🚶', name:'Posture Walk', sets:'20–30 minutes', dur:1200, src:'General PT',
+      voiceIntro:'Posture Walk. This reinforces all your corrective patterns from the week into natural real world movement.',
+      steps:['Walk at comfortable pace for 20 to 30 minutes.',
+             'Every 2 minutes do a posture check: chin tucked, shoulders back and down, chest open.',
+             'Imagine a string at the crown of your head gently pulling you upward.',
+             'Arms swing naturally. No phone.',
+             'This is your active recovery day. Move well and enjoy your progress.'],
+      yt:'https://www.youtube.com/results?search_query=walking+posture+tips'} ]}
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let S = JSON.parse(localStorage.getItem('pf3')||'{}');
+if(!S.completed)S.completed={};
+if(!S.streak)S.streak=0;
+if(!S.lastDay)S.lastDay='';
+if(!S.totalDone)S.totalDone=0;
+if(!S.reminders)S.reminders={morning:false,evening:false};
+if(!S.sets)S.sets={};
+
+let activeDay = DAYS[new Date().getDay()===0?6:new Date().getDay()-1].id;
+let timers={}, voiceOn={}, dVoiceOn={}, dTimers={};
+function save(){localStorage.setItem('pf3',JSON.stringify(S));}
+
+// ═══════════════════════════════════════
+// WAKE LOCK — prevents screen sleep during timer
+// ═══════════════════════════════════════
+let wakeLock=null;
+async function requestWakeLock(){
+  if(!('wakeLock' in navigator))return;
+  try{
+    wakeLock=await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release',()=>{wakeLock=null;});
+  }catch(e){console.log('WakeLock denied:',e);}
+}
+async function releaseWakeLock(){
+  if(wakeLock){try{await wakeLock.release();}catch(e){}wakeLock=null;}
+}
+// Re-acquire wake lock when page becomes visible again (e.g. after notification)
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+    const anyRunning=Object.keys(timers).length>0||Object.keys(dTimers).length>0;
+    if(anyRunning)requestWakeLock();
+  }
+});
+
+// ═══════════════════════════════════════
+// SPEECH ENGINE — robust mobile version
+// ═══════════════════════════════════════
+let spBusy=false, selectedVoice=null, voiceReady=false;
+
+function initVoices(){
+  if(!('speechSynthesis' in window))return;
+  const load=()=>{
+    const vs=window.speechSynthesis.getVoices();
+    if(vs.length){
+      selectedVoice=vs.find(v=>v.lang==='en-US'&&v.localService)||
+                    vs.find(v=>v.lang.startsWith('en-')&&v.localService)||
+                    vs.find(v=>v.lang.startsWith('en'))||vs[0];
+      voiceReady=true;
+    }
+  };
+  load();
+  if('onvoiceschanged' in window.speechSynthesis)
+    window.speechSynthesis.onvoiceschanged=load;
+}
+
+function speak(txt,cb){
+  if(!('speechSynthesis' in window)){if(cb)cb();return;}
+  try{window.speechSynthesis.cancel();}catch(e){}
+  const u=new SpeechSynthesisUtterance(String(txt));
+  if(selectedVoice)u.voice=selectedVoice;
+  u.rate=0.88; u.pitch=1.05; u.volume=1; u.lang='en-US';
+  u.onend=()=>{spBusy=false;if(cb)cb();};
+  u.onerror=()=>{spBusy=false;if(cb)cb();};
+  spBusy=true;
+  // Android Chrome needs cancel + delay before each speak
+  setTimeout(()=>{try{window.speechSynthesis.speak(u);}catch(e){spBusy=false;if(cb)cb();}},100);
+}
+
+// Speak lines one by one with pause between (step-by-step instructions)
+function speakLines(lines,cb){
+  if(!lines||!lines.length){if(cb)cb();return;}
+  speak(lines[0],()=>setTimeout(()=>speakLines(lines.slice(1),cb),300));
+}
+
+function stopSpeech(){spBusy=false;try{window.speechSynthesis.cancel();}catch(e){}}
+
+// ═══════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════
+function showScreen(n,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  btn.classList.add('active');
+  if(n==='progress')renderProgress();
+}
+
+// ═══════════════════════════════════════
+// DAILY EXERCISES
+// ═══════════════════════════════════════
+function renderDaily(){
+  const c=document.getElementById('dailyList');
+  c.innerHTML='';
+  DAILY.forEach(ex=>{
+    const hasSets=ex.sets>1;
+    const setDots=hasSets?Array.from({length:ex.sets},(_,i)=>{
+      const d=!!(S.sets['d-'+ex.id]&&S.sets['d-'+ex.id][i]);
+      return `<div class="d-set-dot" style="width:30px;height:30px;border-radius:50%;border:2px solid rgba(0,0,0,${d?'0.5':'0.25'});background:rgba(0,0,0,${d?'0.45':'0.1'});display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:${d?'#fff':'rgba(0,0,0,0.4)'};cursor:pointer;" onclick="toggleDSet('${ex.id}',${i})">${d?'✓':i+1}</div>`;
+    }).join(''):'';
+
+    const el=document.createElement('div');
+    el.className='daily-ex-item';
+    el.id='dex-'+ex.id;
+    el.innerHTML=`
+      <div class="daily-ex-head" onclick="toggleDEx('${ex.id}')">
+        <span class="de-icon">${ex.icon}</span>
+        <span class="de-title">${ex.name}</span>
+        <span class="de-sets">${hasSets?ex.sets+' sets · ':''}${ex.reps}</span>
+        <span class="de-arrow">▼</span>
+      </div>
+      <div class="daily-ex-body">
+        ${ex.steps.map((s,i)=>`<div class="d-step"><b>${i+1}.</b> ${s}</div>`).join('')}
+
+        <!-- VOICE PANEL -->
+        <div style="background:#000;border-radius:10px;padding:14px;margin-top:12px;">
+          <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#F0A500;font-weight:700;margin-bottom:8px;">🔊 VOICE GUIDE</div>
+          <button id="dvbtn-${ex.id}" onclick="toggleDVoice('${ex.id}')"
+            style="width:100%;padding:12px;border-radius:8px;border:2px solid #F0A500;background:#F0A500;color:#000;font-family:'Instrument Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px;">
+            🔊 Hear Voice Instructions
+          </button>
+          <div style="background:rgba(88,166,255,0.1);border:1px solid rgba(88,166,255,0.25);border-radius:8px;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;min-height:48px;">
+            <div id="dvdot-${ex.id}" style="width:10px;height:10px;border-radius:50%;background:var(--muted);flex-shrink:0;margin-top:3px;"></div>
+            <span id="dvtxt-${ex.id}" style="font-size:13px;color:var(--accent3);line-height:1.5;font-style:italic;">Tap button above to hear full instructions spoken aloud</span>
+          </div>
+        </div>
+
+        <!-- TIMER + SETS -->
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <div id="dtmr-${ex.id}" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#000;min-width:52px;">${ex.timerSec}s</div>
+          <button onclick="startDTimer('${ex.id}',${ex.timerSec})" style="padding:9px 18px;border-radius:20px;border:none;background:#000;color:#F0A500;font-family:'Instrument Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;">▶ Start</button>
+          <button onclick="resetDTimer('${ex.id}',${ex.timerSec})" style="padding:9px 14px;border-radius:20px;border:none;background:rgba(0,0,0,0.25);color:#000;font-family:'Instrument Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;">↺ Reset</button>
+        </div>
+        ${hasSets?`<div style="margin-top:10px;"><div style="font-size:10px;color:rgba(0,0,0,0.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">TAP TO RECORD SETS</div><div style="display:flex;gap:6px;" id="dsetr-${ex.id}">${setDots}</div></div>`:''}
+      </div>`;
+    c.appendChild(el);
+  });
+}
+
+function toggleDEx(id){document.getElementById('dex-'+id).classList.toggle('open');}
+
+function toggleDSet(id,i){
+  const k='d-'+id;
+  if(!S.sets[k])S.sets[k]={};
+  S.sets[k][i]=!S.sets[k][i];
+  save();
+  const ex=DAILY.find(e=>e.id===id);
+  const row=document.getElementById('dsetr-'+id);
+  if(row&&ex){
+    row.innerHTML=Array.from({length:ex.sets},(_,j)=>{
+      const d=!!(S.sets[k]&&S.sets[k][j]);
+      return `<div style="width:30px;height:30px;border-radius:50%;border:2px solid rgba(0,0,0,${d?'0.5':'0.25'});background:rgba(0,0,0,${d?'0.45':'0.1'});display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:${d?'#fff':'rgba(0,0,0,0.4)'};cursor:pointer;" onclick="toggleDSet('${id}',${j})">${d?'✓':j+1}</div>`;
+    }).join('');
+  }
+  if(dVoiceOn[id]&&S.sets[k][i])speak(`Set ${i+1} complete!`);
+}
+
+function toggleDVoice(id){
+  const ex=DAILY.find(e=>e.id===id);
+  const btn=document.getElementById('dvbtn-'+id);
+  const dot=document.getElementById('dvdot-'+id);
+  const txt=document.getElementById('dvtxt-'+id);
+  if(!dVoiceOn[id]){
+    dVoiceOn[id]=true;
+    btn.textContent='⏹ Stop Voice';
+    btn.style.background='#cc0000'; btn.style.borderColor='#cc0000'; btn.style.color='#fff';
+    dot.style.background='#F0A500';
+    txt.textContent='🔊 Speaking instructions...';
+    const lines=[
+      ex.voiceIntro,
+      ...ex.steps.map((s,i)=>`Step ${i+1}. ${s}`),
+      'Ready. Press Start when you begin.'
+    ];
+    let idx=0;
+    function next(){
+      if(!dVoiceOn[id])return;
+      if(idx<lines.length){
+        txt.textContent=`🔊 ${lines[idx]}`;
+        speak(lines[idx],()=>{idx++;setTimeout(next,300);});
+      } else {
+        txt.textContent='✓ Instructions done. Press Start when ready.';
+        dot.style.background='#3FB950';
+      }
+    }
+    next();
+  } else {
+    dVoiceOn[id]=false;
+    stopSpeech();
+    btn.textContent='🔊 Hear Voice Instructions';
+    btn.style.background='#F0A500'; btn.style.borderColor='#F0A500'; btn.style.color='#000';
+    dot.style.background='var(--muted)'; dot.style.opacity='1';
+    txt.textContent='Tap button above to hear full instructions spoken aloud';
+  }
+}
+
+function startDTimer(id,total){
+  if(dTimers[id])clearInterval(dTimers[id].iv);
+  requestWakeLock(); // keep screen on
+  let rem=total;
+  const el=document.getElementById('dtmr-'+id);
+  if(dVoiceOn[id])speak(`${total} seconds. Begin!`);
+  dTimers[id]={iv:setInterval(()=>{
+    rem--;
+    if(el)el.textContent=rem>0?fmtTime(rem):'✓';
+
+    if(dVoiceOn[id]){
+      if(total>=60){
+        if(rem===30)speak('30 seconds!');
+        else if(rem===20)speak('20 seconds!');
+        else if(rem===10)speak('10 seconds!');
+      }
+      if(rem===5)speak('5');
+      else if(rem===4)speak('4');
+      else if(rem===3)speak('3');
+      else if(rem===2)speak('2');
+      else if(rem===1)speak('1');
+    }
+
+    if(rem<=0){
+      clearInterval(dTimers[id].iv);delete dTimers[id];
+      if(Object.keys(timers).length===0&&Object.keys(dTimers).length===0)releaseWakeLock();
+      if(dVoiceOn[id])speak('Time up! Great work. Tap a set dot to record it.');
+      showToast('Done! Tap your set dot 💪');
+      if(navigator.vibrate)navigator.vibrate([300,150,300]);
+    }
+  },1000)};
+}
+
+function resetDTimer(id,total){
+  if(dTimers[id]){clearInterval(dTimers[id].iv);delete dTimers[id];}
+  if(Object.keys(timers).length===0&&Object.keys(dTimers).length===0)releaseWakeLock();
+  const el=document.getElementById('dtmr-'+id);
+  if(el)el.textContent=`${total}s`;
+}
+
+// ═══════════════════════════════════════
+// DAY PILLS + EXERCISES
+// ═══════════════════════════════════════
+function isDayDone(id){const d=DAYS.find(x=>x.id===id);return d?d.exercises.every(e=>S.completed[e.id]):false;}
+
+function renderPills(){
+  const sc=document.getElementById('dayScroll');
+  sc.innerHTML='';
+  DAYS.forEach(d=>{
+    const p=document.createElement('div');
+    p.className='day-pill'+(d.id===activeDay?' active':'')+(isDayDone(d.id)?' done':'');
+    p.textContent=d.label;
+    p.onclick=()=>{activeDay=d.id;renderPills();renderExercises();};
+    sc.appendChild(p);
+  });
+}
+
+function fmtTime(s){const m=Math.floor(s/60),r=s%60;return m>0?`${m}:${r.toString().padStart(2,'0')}`:`${s}s`;}
+
+function renderExercises(){
+  const day=DAYS.find(d=>d.id===activeDay);
+  document.getElementById('dayLabel').textContent=day.full+' — '+day.focus;
+  const list=document.getElementById('exList');
+  list.innerHTML='';
+  const circ=2*Math.PI*52;
+
+  day.exercises.forEach(ex=>{
+    const done=!!S.completed[ex.id];
+    const nm=ex.sets.match(/^(\d+)/);
+    const ns=nm?parseInt(nm[1]):3;
+    const setDots=Array.from({length:ns},(_,i)=>{
+      const sd=!!(S.sets[ex.id]&&S.sets[ex.id][i]);
+      return `<div class="set-dot ${sd?'done':''}" onclick="toggleSet('${ex.id}',${i})"><div class="sn">${i+1}</div><div class="sl">${sd?'✓':'SET'}</div></div>`;
+    }).join('');
+
+    const card=document.createElement('div');
+    card.className='ex-card'+(done?' completed':'');
+    card.id='card-'+ex.id;
+    card.innerHTML=`
+      <div class="ex-card-header" onclick="toggleCard('${ex.id}')">
+        <div class="ex-emoji">${ex.emoji}</div>
+        <div class="ex-info"><h3>${ex.name}</h3><div class="ex-meta">${ex.sets} · ${ex.src}</div></div>
+        <div class="ex-check" onclick="event.stopPropagation();markDone('${ex.id}')">${done?'✓':''}</div>
+      </div>
+      <div class="ex-card-body">
+
+        <!-- ══ VOICE PANEL ══ -->
+        <div class="voice-panel">
+          <div class="vp-label">🔊 Voice Guide + Countdown</div>
+          <button class="vp-btn" id="vbtn-${ex.id}" onclick="toggleVoice('${ex.id}')">
+            🔊 Tap to Hear Instructions + Voice Countdown
+          </button>
+          <div class="vp-status" id="vsbox-${ex.id}">
+            <div class="vp-dot" id="vdot-${ex.id}"></div>
+            <div class="vp-text" id="vtxt-${ex.id}">Tap the blue button above — voice will read all step-by-step instructions aloud, then count down your timer automatically</div>
+          </div>
+        </div>
+
+        <!-- ══ TIMER ══ -->
+        <div class="timer-section">
+          <div class="timer-ring-wrap">
+            <svg width="130" height="130" viewBox="0 0 130 130">
+              <circle cx="65" cy="65" r="52" fill="none" stroke="#21262D" stroke-width="9"/>
+              <circle id="ring-${ex.id}" cx="65" cy="65" r="52" fill="none" stroke="#F0A500" stroke-width="9"
+                stroke-dasharray="${circ}" stroke-dashoffset="${circ}" stroke-linecap="round"/>
+            </svg>
+            <div class="timer-text" id="ttxt-${ex.id}">${fmtTime(ex.dur)}</div>
+          </div>
+          <div class="timer-controls">
+            <button class="timer-btn start" onclick="startTimer('${ex.id}',${ex.dur})">▶ Start Timer</button>
+            <button class="timer-btn reset" onclick="resetTimer('${ex.id}',${ex.dur})">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- ══ SET TRACKER ══ -->
+        <div class="set-section">
+          <div class="set-section-title">▶ Start Timer per set · tap dot ✓ when done</div><div style="font-size:11px;color:var(--muted);margin-top:4px;" id="wakelabel-${ex.id}"></div>
+          <div class="set-row" id="sets-${ex.id}">${setDots}</div>
+        </div>
+
+        <!-- ══ STEPS ══ -->
+        <div class="steps-section">
+          <h4>Step-by-Step Instructions</h4>
+          ${ex.steps.map((s,i)=>`<div class="step-item"><div class="step-num">${i+1}</div><p>${s}</p></div>`).join('')}
+        </div>
+
+        <!-- ══ VIDEO ══ -->
+        <a class="video-link" href="${ex.yt}" target="_blank">
+          <div class="video-play">▶</div>
+          <div class="video-info"><div class="vl">Watch Video Tutorial on YouTube</div><div class="vs">${ex.name}</div></div>
+          <span style="color:var(--muted)">→</span>
+        </a>
+
+        <button class="complete-btn ${done?'undo':''}" onclick="markDone('${ex.id}')">
+          ${done?'↩ Undo Complete':'✓ Mark Exercise Complete'}
+        </button>
+      </div>`;
+    list.appendChild(card);
+  });
+  updateStats();
+}
+
+function toggleCard(id){document.getElementById('card-'+id).classList.toggle('open');}
+
+function markDone(id){
+  if(S.completed[id])delete S.completed[id];
+  else{S.completed[id]=Date.now();S.totalDone++;showToast('Exercise logged! 💪');}
+  save();renderExercises();renderPills();checkDayComplete();
+}
+
+function checkDayComplete(){
+  if(isDayDone(activeDay))setTimeout(()=>{document.getElementById('dayComplete').classList.add('show');updateStreak();},600);
+}
+function updateStreak(){const t=new Date().toDateString();if(S.lastDay!==t){S.streak++;S.lastDay=t;save();}}
+function closeDayComplete(){document.getElementById('dayComplete').classList.remove('show');updateStats();}
+function updateStats(){
+  const day=DAYS.find(d=>d.id===activeDay);
+  const cnt=day.exercises.filter(e=>S.completed[e.id]).length;
+  document.getElementById('streakV').textContent=S.streak;
+  document.getElementById('doneV').textContent=cnt+'/'+day.exercises.length;
+  document.getElementById('totalV').textContent=S.totalDone;
+}
+
+// ═══════════════════════════════════════
+// SET TRACKING
+// ═══════════════════════════════════════
+// SET TRACKING + VOICE PER SET
+// ═══════════════════════════════════════
+function toggleSet(exId,i){
+  if(!S.sets[exId])S.sets[exId]={};
+  const wasDone=S.sets[exId][i];
+  S.sets[exId][i]=!wasDone;
+  save();
+  const day=DAYS.find(d=>d.id===activeDay);
+  const ex=day?.exercises.find(e=>e.id===exId);
+  if(!ex)return;
+  const nm=ex.sets.match(/^(\d+)/);
+  const ns=nm?parseInt(nm[1]):3;
+  refreshSetDots(exId,ns);
+  if(voiceOn[exId]){
+    if(!wasDone) speak(`Set ${i+1} complete! Well done. Rest, then press Start Timer for the next set.`);
+  }
+  const all=Array.from({length:ns},(_,j)=>S.sets[exId]?.[j]).every(Boolean);
+  if(all&&!S.completed[exId]){
+    showToast('All sets done! Tap ✓ to log.');
+    if(voiceOn[exId])speak(`All ${ns} sets complete! Excellent. Tap Mark Exercise Complete.`);
+  }
+}
+
+function refreshSetDots(exId,ns){
+  const row=document.getElementById('sets-'+exId);
+  if(!row)return;
+  row.innerHTML=Array.from({length:ns},(_,j)=>{
+    const sd=!!(S.sets[exId]&&S.sets[exId][j]);
+    return `<div class="set-dot ${sd?'done':''}" onclick="toggleSet('${exId}',${j})">
+      <div class="sn">${j+1}</div>
+      <div class="sl">${sd?'✓':'SET'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// VOICE FOR MAIN EXERCISES
+// ═══════════════════════════════════════
+function toggleVoice(exId){
+  const day=DAYS.find(d=>d.id===activeDay);
+  const ex=day?.exercises.find(e=>e.id===exId);
+  if(!ex)return;
+  const btn=document.getElementById('vbtn-'+ex.id);
+  const dot=document.getElementById('vdot-'+ex.id);
+  const txt=document.getElementById('vtxt-'+ex.id);
+
+  if(!voiceOn[exId]){
+    voiceOn[exId]=true;
+    btn.textContent='⏹ Stop Voice';
+    btn.classList.add('on');
+    dot.classList.add('active');
+    txt.textContent='🔊 Speaking instructions...';
+
+    // Build lines: intro first, then each step individually
+    const lines=[
+      ex.voiceIntro,
+      ...ex.steps.map((s,i)=>`Step ${i+1}. ${s}`),
+      'Instructions complete. Press Start Timer when you are ready. I will count you down.'
+    ];
+
+    let stepIdx=0;
+    function speakNext(){
+      if(!voiceOn[exId])return;
+      if(stepIdx<lines.length){
+        txt.textContent=`🔊 ${lines[stepIdx]}`;
+        speak(lines[stepIdx],()=>{stepIdx++;setTimeout(speakNext,300);});
+      } else {
+        txt.textContent='✓ Ready! Press ▶ Start Timer below.';
+        dot.classList.remove('active');
+        if(dot)dot.style.background='var(--accent2)';
+      }
+    }
+    speakNext();
+
+  } else {
+    voiceOn[exId]=false;
+    stopSpeech();
+    btn.textContent='🔊 Tap to Hear Instructions + Voice Countdown';
+    btn.classList.remove('on');
+    dot.classList.remove('active');
+    dot.style.background='var(--muted)';
+    txt.textContent='Voice stopped. Tap button above to restart.';
+  }
+}
+
+// ═══════════════════════════════════════
+// TIMER — with wake lock + always-voice-countdown
+// ═══════════════════════════════════════
+function startTimer(exId,total){
+  if(timers[exId])clearInterval(timers[exId].iv);
+  requestWakeLock(); // keep screen on
+  // Show screen-awake notice
+  const wl=document.getElementById('wakelabel-'+exId);
+  if(wl){wl.innerHTML='<span style="color:var(--accent2)">📱 Screen kept ON during timer</span>';}
+  let rem=total;
+  const ring=document.getElementById('ring-'+exId);
+  const text=document.getElementById('ttxt-'+exId);
+  const circ=2*Math.PI*52;
+  const dot=document.getElementById('vdot-'+exId);
+  const txt=document.getElementById('vtxt-'+exId);
+
+  // Always announce start if voice is on
+  if(voiceOn[exId]){
+    stopSpeech();
+    speak(`${rem} seconds. Go!`);
+    if(txt)txt.textContent=`⏱ ${rem} seconds — Go!`;
+    if(dot)dot.classList.add('active');
+  }
+
+  timers[exId]={iv:setInterval(()=>{
+    rem--;
+    const prog=(total-rem)/total;
+    if(ring)ring.style.strokeDashoffset=circ*(1-prog);
+    if(text)text.textContent=fmtTime(rem);
+    if(voiceOn[exId]&&txt)txt.textContent=`⏱ ${rem}s remaining`;
+
+    // Voice countdown — always fires if voice is on
+    if(voiceOn[exId]){
+      if(total>=60){
+        if(rem===30)speak('30 seconds. Keep going!');
+        else if(rem===20)speak('20 seconds!');
+        else if(rem===10)speak('10 seconds!');
+      }
+      if(rem===5)speak('5');
+      else if(rem===4)speak('4');
+      else if(rem===3)speak('3');
+      else if(rem===2)speak('2');
+      else if(rem===1)speak('1');
+    }
+
+    if(rem<=0){
+      clearInterval(timers[exId].iv);delete timers[exId];
+      if(ring)ring.style.stroke='#3FB950';
+      if(text)text.textContent='✓';
+      // Check if any timers still running before releasing wake lock
+      if(Object.keys(timers).length===0&&Object.keys(dTimers).length===0)releaseWakeLock();
+      const wlDone=document.getElementById('wakelabel-'+exId);
+      if(wlDone)wlDone.innerHTML='<span style="color:var(--accent2)">✓ Timer complete — screen lock released</span>';
+      if(voiceOn[exId]){
+        speak('Time is up! Great work. Tap a set dot to record this set.');
+        if(txt)txt.textContent='✓ Done! Tap a set dot below to record.';
+        if(dot){dot.classList.remove('active');dot.style.background='var(--accent2)';}
+      }
+      showToast('Set done! Record it below 🎉');
+      if(navigator.vibrate)navigator.vibrate([300,150,300]);
+    }
+  },1000)};
+}
+
+function resetTimer(exId,total){
+  if(timers[exId]){clearInterval(timers[exId].iv);delete timers[exId];}
+  if(Object.keys(timers).length===0&&Object.keys(dTimers).length===0)releaseWakeLock();
+  const wlReset=document.getElementById('wakelabel-'+exId);
+  if(wlReset)wlReset.textContent='';
+  const ring=document.getElementById('ring-'+exId);
+  const text=document.getElementById('ttxt-'+exId);
+  const circ=2*Math.PI*52;
+  if(ring){ring.style.strokeDashoffset=circ;ring.style.stroke='#F0A500';}
+  if(text)text.textContent=fmtTime(total);
+  if(voiceOn[exId]){
+    const txt=document.getElementById('vtxt-'+exId);
+    if(txt)txt.textContent='Timer reset. Press ▶ Start Timer when ready.';
+  }
+}
+
+// ═══════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════
+function renderProgress(){
+  const g=document.getElementById('weekGrid');
+  g.innerHTML='';
+  let wk=0;
+  DAYS.forEach(d=>{
+    const dn=isDayDone(d.id);if(dn)wk++;
+    const b=document.createElement('div');
+    b.className='wdb'+(dn?' done':'');
+    b.innerHTML=`<div class="wdl">${d.label}</div><div class="wdi">${dn?'✅':'⬜'}</div>`;
+    g.appendChild(b);
+  });
+  document.getElementById('wkProg').style.width=(wk/7*100)+'%';
+  const mx=DAYS.reduce((a,d)=>a+d.exercises.length,0);
+  document.getElementById('ttProg').style.width=Math.min(100,S.totalDone/mx*100)+'%';
+  const hl=document.getElementById('histList');
+  hl.innerHTML='';
+  let any=false;
+  DAYS.forEach(d=>{
+    const c=d.exercises.filter(e=>S.completed[e.id]).length;
+    if(c>0){
+      any=true;
+      const i=document.createElement('div');
+      i.className='hi';
+      i.innerHTML=`<div class="hd"></div><div style="flex:1;font-size:14px;font-weight:600">${d.full} — ${d.focus}</div><div style="font-size:12px;color:var(--muted)">${c}/${d.exercises.length}</div>`;
+      hl.appendChild(i);
+    }
+  });
+  if(!any)hl.innerHTML='<p style="color:var(--muted);font-size:13px;padding:20px 0">No exercises logged yet. Start today!</p>';
+}
+
+// ═══════════════════════════════════════
+// REMINDERS
+// ═══════════════════════════════════════
+function toggleRem(t){
+  S.reminders[t]=!S.reminders[t];
+  document.getElementById(t+'Tog').classList.toggle('on',S.reminders[t]);
+  save(); if(S.reminders[t])schedRem(t);
+}
+function reqNotif(){
+  if(!('Notification'in window)){showToast('Install to Home Screen first');return;}
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){showToast('Notifications enabled! 🔔');schedRem('morning');schedRem('evening');}
+    else showToast('Allow notifications in browser settings');
+  });
+}
+function schedRem(t){
+  if(Notification.permission!=='granted')return;
+  const el=document.getElementById(t+'Time');if(!el)return;
+  const[h,m]=el.value.split(':').map(Number);
+  const ts=new Date();ts.setHours(h,m,0,0);
+  if(ts<=new Date())ts.setDate(ts.getDate()+1);
+  setTimeout(()=>new Notification('PostureFix 🧘',{body:'Time for your posture routine!'}),ts-new Date());
+}
+function loadTogs(){['morning','evening'].forEach(t=>document.getElementById(t+'Tog').classList.toggle('on',S.reminders[t]));}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function init(){
+  initVoices();
+  const h=new Date().getHours();
+  document.querySelector('.greeting').textContent=h<12?'Good Morning':h<17?'Good Afternoon':'Good Evening';
+  renderDaily();
+  renderPills();
+  renderExercises();
+  loadTogs();
+}
+init();
+</script>
+</body>
+</html>
